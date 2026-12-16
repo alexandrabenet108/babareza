@@ -62,6 +62,8 @@ nav ul{display:flex;gap:4px 22px;list-style:none;margin:0;padding:0;flex-wrap:wr
 /* Outside claude.ai: letters, stories, photos, films and recordings are kept in the archive's own database (Supabase), open to everyone, no sign in. */
 (function(){
  if(window.claude)return;
+ window.__maxMB=50;
+ document.addEventListener("DOMContentLoaded",function(){[].forEach.call(document.querySelectorAll(".maxmb"),function(n){n.textContent="50"});var f=document.getElementById("f-file");if(f)f.accept+=",video/quicktime,.mov";var l=f&&f.closest("label");if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.textContent=l.firstChild.textContent.replace("MP4 or WebM","MP4, MOV or WebM")});
  var URL_="https://zdqerwmqodxvyyuimpej.supabase.co",KEY="sb_publishable_2Zu18pnDpw0fb3WbbDPVoA_q6GUWfly";
  var H={"apikey":KEY,"Authorization":"Bearer "+KEY};
  var KINDS={letters:["letter"],stories:["story"],media:["photo","film","voice"]};
@@ -302,13 +304,13 @@ footer{border-top:1px solid var(--line);padding:36px 0 96px;color:var(--soft);fo
 <label>Your name<input id="p-name" maxlength="60" required></label>
 <div class="acts"><span class="quiet" data-note></span><button class="btn" type="button" data-close>Cancel</button><button class="btn solid" type="submit">Add to the album</button></div></form></dialog>
 <dialog class="form" id="dlg-film"><form id="film-form"><h3>Add films</h3>
-<label>Films, MP4 or WebM, up to 32 MB each, up to 10 at a time<input id="f-file" type="file" accept="video/mp4,video/webm,.mp4,.webm" multiple required></label>
+<label>Films, MP4 or WebM, up to <span class="maxmb">32</span> MB each, up to 10 at a time<input id="f-file" type="file" accept="video/mp4,video/webm,.mp4,.webm" multiple required></label>
 <p class="quiet" style="margin:0">iPhone films saved as .MOV need converting to MP4 first.</p>
 <label>A caption, if you like<input id="f-cap" maxlength="160"></label>
 <label>Your name<input id="f-name" maxlength="60" required></label>
 <div class="acts"><span class="quiet" data-note></span><button class="btn" type="button" data-close>Cancel</button><button class="btn solid" type="submit">Add films</button></div></form></dialog>
 <dialog class="form" id="dlg-voice"><form id="voice-form"><h3>Add recordings</h3>
-<label>Recordings, M4A, MP4 or WebM, up to 32 MB each, up to 10 at a time<input id="v-file" type="file" accept=".m4a,.mp4,.webm,audio/mp4,audio/x-m4a,audio/webm,video/mp4,video/webm" multiple required></label>
+<label>Recordings, M4A, MP4 or WebM, up to <span class="maxmb">32</span> MB each, up to 10 at a time<input id="v-file" type="file" accept=".m4a,.mp4,.webm,audio/mp4,audio/x-m4a,audio/webm,video/mp4,video/webm" multiple required></label>
 <p class="quiet" style="margin:0">iPhone Voice Memos share as M4A, which works. MP3 and WAV files cannot be stored here.</p>
 <label>What we are hearing<input id="v-cap" maxlength="160" placeholder="A voicemail from 2019. Leave empty to use each file's name"></label>
 <label>Your name<input id="v-name" maxlength="60" required></label>
@@ -436,7 +438,7 @@ function posted(kind){var w=WHERE[kind];if(!w)return;var box=$("#posted");$("b",
    if(!t&&tries++<20){setTimeout(find,250);return}t=t||list;if(!t)return;t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("just-posted");setTimeout(function(){t.classList.remove("just-posted")},3500)})()}}
 /* Posting */
 async function save(coll,data){data.createdAt=Date.now();if(myId)data.author=myId;await db.collection(coll).add(data)}
-function fail(form,e){var c=e&&e.code;say(form,c==="invalid_argument"||c==="not_granted"?"Posting is open to invited family and friends. Ask the keeper of this archive for an invitation.":c==="quota_exceeded"||c==="quota_or_state"?"The archive is full for now. Please tell its keeper.":c==="too_large"?"That file is over 32 MB. Please choose a smaller one.":c==="unsupported_type"?(e.message||"That kind of file cannot be stored here."):"That did not go through. Please try again in a moment.")}
+function fail(form,e){var c=e&&e.code;say(form,c==="invalid_argument"||c==="not_granted"?"Posting is open to invited family and friends. Ask the keeper of this archive for an invitation.":c==="quota_exceeded"||c==="quota_or_state"?"The archive is full for now. Please tell its keeper.":c==="too_large"?"That file is over "+(window.__maxMB||32)+" MB. Please choose a smaller one.":c==="unsupported_type"?(e.message||"That kind of file cannot be stored here."):"That did not go through. Please try again in a moment.")}
 $("#letter-form").addEventListener("submit",async function(e){e.preventDefault();var f=e.currentTarget;if(!db)return;var body=$("#l-body").value.trim(),name=$("#l-name").value.trim();if(!body||!name)return;
  busy(f,true);say(f,"Posting…");try{await save("letters",{sal:$("#l-sal").value.trim()||"Reza",body:body,name:name});$("#l-body").value="";try{localStorage.removeItem("rm-letter-draft")}catch(x){}say(f,"");f.closest("dialog").close();posted("letter")}catch(err){fail(f,err)}busy(f,false)});
 try{var dr=localStorage.getItem("rm-letter-draft");if(dr)$("#l-body").value=dr}catch(x){}
@@ -448,12 +450,12 @@ $("#photo-form").addEventListener("submit",async function(e){e.preventDefault();
  try{for(var i=0;i<files.length;i++){say(f,"Adding "+(i+1)+" of "+files.length+"…");var blob;try{blob=await toJpeg(files[i])}catch(x){continue}var r=await assets.upload(blob,{type:"image/jpeg"});await save("media",{kind:"photo",asset:r.id,caption:$("#p-cap").value.trim(),name:$("#p-name").value.trim()});done++}
   if(done===files.length){f.reset();say(f,"");f.closest("dialog").close();posted("photo")}else say(f,done+" added. "+(files.length-done)+" could not be read as pictures.")}catch(err){fail(f,err)}busy(f,false)});
 async function oneFile(f,input,kind,cap,name,type){if(!db||!assets)return;var files=Array.prototype.slice.call(input.files,0,10);if(!files.length)return;
- var big=files.filter(function(x){return x.size>32*1024*1024});if(big.length){say(f,(big.length===1?big[0].name+" is":big.length+" files are")+" over 32 MB. Please choose smaller ones.");return}
+ var big=files.filter(function(x){return x.size>(window.__maxMB||32)*1024*1024});if(big.length){say(f,(big.length===1?big[0].name+" is":big.length+" files are")+" over "+(window.__maxMB||32)+" MB. Please choose smaller ones.");return}
  busy(f,true);var done=0,c=cap.value.trim();
  try{for(var k=0;k<files.length;k++){var file=files[k];say(f,"Uploading "+(k+1)+" of "+files.length+". Please keep this window open…");
    var r=await assets.upload(file,{type:type(file)});await save("media",{kind:kind,asset:r.id,caption:c&&files.length===1?c:(c?c+" ("+(k+1)+")":file.name.replace(/\.[^.]+$/,"")),name:name.value.trim()});done++}
   f.reset();say(f,"");f.closest("dialog").close();posted(kind)}catch(err){fail(f,err);if(done)say(f,done+" of "+files.length+" added. "+$("[data-note]",f).textContent)}busy(f,false)}
-function vtype(file){return /\.webm$/i.test(file.name)||/webm/.test(file.type)?"video/webm":"video/mp4"}
+function vtype(file){return /\.webm$/i.test(file.name)||/webm/.test(file.type)?"video/webm":/\.mov$/i.test(file.name)||/quicktime/.test(file.type)?"video/quicktime":"video/mp4"}
 $("#film-form").addEventListener("submit",function(e){e.preventDefault();oneFile(e.currentTarget,$("#f-file"),"film",$("#f-cap"),$("#f-name"),vtype)});
 $("#voice-form").addEventListener("submit",function(e){e.preventDefault();oneFile(e.currentTarget,$("#v-file"),"voice",$("#v-cap"),$("#v-name"),vtype)});
 
