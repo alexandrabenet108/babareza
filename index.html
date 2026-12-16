@@ -79,6 +79,15 @@ nav ul{display:flex;gap:4px 22px;list-style:none;margin:0;padding:0;flex-wrap:wr
   if(store()[row.id])d.author="me";
   return {id:row.id,data:function(){return d}}}
  window.__assetUrl=function(d){return URL_+"/storage/v1/object/public/uploads/"+d._path};
+ document.addEventListener("DOMContentLoaded",function(){
+  var box=document.getElementById("notify");if(!box)return;box.hidden=false;
+  var f=document.getElementById("notify-form"),inp=document.getElementById("n-email"),note=document.getElementById("n-note");
+  f.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){note.textContent="Please check the email address.";return}
+   var b=f.querySelector("button");b.disabled=true;note.textContent="Adding you…";
+   rpc("subscribe",{p_email:v}).then(function(){inp.value="";note.textContent="You're on the list. You'll get one email on days when something new is added."},function(err){note.textContent=err&&err.message&&err.message!=="failed"?err.message:"That did not go through. Please try again."}).then(function(){b.disabled=false})});
+  try{var q=new URLSearchParams(location.search),t=q.get("unsubscribe");if(t){history.replaceState(null,"",location.pathname+location.hash);
+   rpc("unsubscribe",{p_token:t}).then(function(ok){var pb=document.getElementById("posted");if(!pb)return;pb.querySelector("b").textContent=ok?"You won't get any more emails.":"That link has already been used.";pb.querySelector("p").textContent=ok?"You can sign up again at the bottom of any page.":"";pb.querySelector(".go").hidden=true;pb.querySelector(".x").onclick=function(){pb.classList.remove("on")};pb.classList.add("on")})}}catch(x){}
+ });
  var subs=[];
  function load(name){var kinds=KINDS[name];return fetch(URL_+"/rest/v1/posts?select=id,kind,name,title,body,when_text,caption,file_path,extra,created_at&kind=in.("+kinds.join(",")+")&order=created_at.desc&limit=500",{headers:H}).then(function(r){if(!r.ok)throw new Error("load");return r.json()})}
  function refresh(){subs.forEach(function(s){load(s.name).then(function(rows){s.cb({metadata:{fromCache:false},docs:rows.map(toDoc)})},function(e){if(s.err)s.err(e)})})}
@@ -291,6 +300,14 @@ dialog.form label{display:grid;gap:5px;font-size:14px;font-weight:500}
 dialog.form input,dialog.form textarea{border:1px solid var(--line);border-radius:8px;padding:.6em .75em;background:var(--paper);width:100%}
 dialog.form textarea{min-height:170px;resize:vertical}dialog.form .acts{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
 footer{border-top:1px solid var(--line);padding:36px 0 96px;color:var(--soft);font-size:14px}
+#notify{background:var(--sheet);border-top:1px solid var(--line);padding:44px 0 40px}
+#notify .nf{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}
+#notify h3{font:400 28px/1.1 var(--display);margin:0 0 6px}#notify p{margin:0;color:var(--soft);font-size:16px}
+#notify form{display:flex;gap:10px;flex:1 1 340px;max-width:480px}
+#notify input{flex:1;min-width:0;font:16px/1.2 var(--body);padding:.8em 1em;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink)}
+#notify input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#notify .nf-note{flex-basis:100%;min-height:1.4em;font-size:15px;color:var(--accent-text)}
+
 #gate{margin:0 0 0;padding:12px 0;background:var(--sheet);border-bottom:1px solid var(--line);font-size:15px;color:var(--soft)}
 </style>
 <dialog class="form" id="dlg-story"><form id="story-form"><h3>Share a story</h3>
@@ -341,6 +358,9 @@ footer{border-top:1px solid var(--line);padding:36px 0 96px;color:var(--soft);fo
 </style>
 <div id="musicbar" role="group" aria-label="Music"><button id="music" type="button" aria-pressed="false"><span class="dot" aria-hidden="true">▶</span><span><span id="music-label" class="sr">Play music</span><small id="music-now">Bésame Mucho · Andrea Bocelli</small></span></button><button class="skip" id="music-prev" type="button" aria-label="Previous song">⏮</button><button class="skip" id="music-next" type="button" aria-label="Next song">⏭</button></div>
 <audio id="song" src="audio/besame-bocelli.mp3" preload="auto"></audio>
+<div id="notify" hidden><div class="wrap"><div class="nf"><div><h3>Stay close</h3><p>Get one email on days when something new is added.</p></div>
+<form id="notify-form" novalidate><input type="email" id="n-email" placeholder="Your email" autocomplete="email" aria-label="Your email" required><button class="btn solid" type="submit">Notify me</button></form>
+<p class="nf-note" id="n-note" role="status"></p></div></div></div>
 <footer><div class="wrap"><span id="gate-note">Letters, stories and visitors' photographs appear for signed-in visitors.</span></div></footer>
 
 <script>
@@ -432,7 +452,7 @@ var WHERE={letter:["Thank you. Your letter is on the site.","You'll find it firs
  film:["Thank you. Your films are on the site.","You'll find them at the end of the Films page.","films","#films-grid","last"],
  voice:["Thank you. Your recordings are on the site.","You'll find them on the Stories page, below his recordings under \u201cIn his own voice\u201d.","stories","#voices-list","last"]};
 var postedT=null;
-function posted(kind){var w=WHERE[kind];if(!w)return;var box=$("#posted");$("b",box).textContent=w[0];$("p",box).textContent=w[1];box.classList.add("on");clearTimeout(postedT);postedT=setTimeout(function(){box.classList.remove("on")},14000);
+function posted(kind){var w=WHERE[kind];if(!w)return;var box=$("#posted");$(".go",box).hidden=false;$("b",box).textContent=w[0];$("p",box).textContent=w[1];box.classList.add("on");clearTimeout(postedT);postedT=setTimeout(function(){box.classList.remove("on")},14000);
  $(".x",box).onclick=function(){box.classList.remove("on")};
  $(".go",box).onclick=function(){box.classList.remove("on");if(location.hash!=="#"+w[2])location.hash=w[2];
   var tries=0;(function find(){var list=$(w[3]);var items=list?[].slice.call(list.children).filter(function(n){return !n.hidden}):[];var t=w[4]==="first"?items[0]:items[items.length-1];
