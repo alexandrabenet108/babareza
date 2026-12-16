@@ -336,8 +336,8 @@ footer{border-top:1px solid var(--line);padding:36px 0 96px;color:var(--soft);fo
 <dialog class="paper" id="dlg-letter"><form class="composer" id="letter-form" autocomplete="off">
 <div class="sheetpaper">
 <div class="sal"><label for="l-sal">Dear</label><input id="l-sal" maxlength="40" value="Babareza" aria-label="Who the letter is addressed to">,</div>
-<textarea id="l-body" maxlength="6000" required aria-label="Your letter" placeholder="Write your letter here…"></textarea>
-<div class="sign"><span>With love,</span><input id="l-name" maxlength="60" required placeholder="your name" aria-label="Your name"></div>
+<textarea id="l-body" maxlength="6000" required aria-label="Your letter" placeholder="Write your letter here, and sign off however you like…"></textarea>
+<div class="sign"><input id="l-name" maxlength="60" required placeholder="your name" aria-label="Your name"></div>
 </div>
 <div class="acts"><span class="quiet" id="l-note" role="status"></span><button class="btn" type="button" data-close>Cancel</button><button class="btn solid" id="l-send" type="submit">Post my letter</button></div>
 </form></dialog>
@@ -425,7 +425,7 @@ function renderLetters(docs){var box=$("#letters-list");box.textContent="";$("#l
   b.appendChild(el("div","sign",d.name||""));if(d.createdAt)b.appendChild(el("div","meta",when(d.createdAt)));who(b,d);
   b.addEventListener("click",function(){var pg=$("#read-pages");pg.textContent="";var a=note("story full");a.style.background=getComputedStyle(b).backgroundColor;
    a.appendChild(el("p",null,(typeof d.greeting==="string"&&d.greeting?d.greeting:"Dear "+(d.sal||"Reza")+",")));a.appendChild(el("p",null,body));
-   var sg=el("div","sign");sg.appendChild(el("div",null,typeof d.closing==="string"&&d.closing?d.closing:"With love,"));sg.appendChild(el("div",null,d.name||""));a.appendChild(sg);
+   var sg=el("div","sign");if(typeof d.closing==="string"&&d.closing)sg.appendChild(el("div",null,d.closing));sg.appendChild(el("div",null,d.name||""));a.appendChild(sg);
    if(d.createdAt)a.appendChild(el("div","meta",when(d.createdAt)));who(a,d);
    if(canRemove(d)){var r=el("button","rm","Remove this letter");r.type="button";r.addEventListener("click",async function(){if(!(await confirmRemove()))return;try{await db.doc("letters/"+s.id).delete();$("#dlg-read").close()}catch(e){r.textContent="Could not remove. Try again."}});a.appendChild(r)}
    pg.appendChild(a);fillNames();$("#dlg-read").showModal();$("#dlg-read").scrollTop=0});
