@@ -207,6 +207,10 @@ body:has(#top:not([hidden])) footer{display:none}
 .empty{border:1px dashed var(--line);border-radius:6px;padding:28px;color:var(--soft);max-width:62ch}
 .voices{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.voice{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:14px 16px 12px;min-width:0}.voice b{display:inline}
 .showall{margin-top:16px}
+.tabs{display:flex;gap:6px;margin:-4px 0 30px;border-bottom:1px solid var(--line)}
+.tabs button{font:500 16px/1 var(--body);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 14px;color:var(--soft);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .jump{display:flex;gap:8px 18px;flex-wrap:wrap;margin:-6px 0 26px;font-size:15px}.jump a{color:var(--accent-text)}
 .voice audio{width:100%;height:40px;margin-top:8px}
 .who{display:flex;gap:8px;align-items:center;font:400 12.5px/1.4 var(--body);color:#69757a;margin-top:6px}.yours{background:var(--teal);color:var(--on-accent);border-radius:999px;padding:1px 8px;font-weight:600;font-size:11.5px}
@@ -276,13 +280,17 @@ button.note:hover{transform:translateY(-4px) rotate(0deg)}
 <section id="stories"><div class="wrap">
 <div class="head"><div><h2 class="sq">Stories</h2><p>His own stories, recorded during lunches, dinners and café outings, and the stories others remember of him.</p></div>
 </div>
-<div class="jump" role="navigation" aria-label="On this page"><a href="#stories" data-jump="voice-h">In his own voice</a><a href="#stories" data-jump="written-h">Written by family and friends</a></div>
+<div class="tabs" role="tablist" aria-label="Stories"><button type="button" role="tab" id="tab-written" aria-controls="pane-written" aria-selected="true">Written stories</button><button type="button" role="tab" id="tab-voice" aria-controls="pane-voice" aria-selected="false">His recordings</button></div>
+<div id="pane-written" role="tabpanel" aria-labelledby="tab-written">
+<div class="subhead" id="written-h"><h3 class="sub">Written by family and friends</h3><button class="btn solid" data-open="dlg-story" data-needs="db">Write a story</button></div>
+<div class="notes" id="stories-list"></div>
+<div class="empty" id="stories-empty">No stories yet. The first one could be yours.</div>
+</div>
+<div id="pane-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
 <div class="subhead" id="voice-h"><h3 class="sub">In his own voice</h3><button class="btn solid" data-open="dlg-voice" data-needs="assets">Add recordings</button></div>
 <div class="voices"><div class="voice"><b>Bucky switches off his hearing aid</b><div class="meta">January 2024 · 2 minutes · a dinner in Tehran</div><audio controls preload="none" src="audio/rec-2.mp3"></audio></div><div class="voice"><b>How Babareza met Leila</b><span class=lang>In Persian</span><div class="meta">January 2024 · 16 minutes</div><audio controls preload="none" src="audio/rec-3.mp3"></audio></div><div class="voice"><b>Collecting the Porsche, and the car stolen in Paris</b><div class="meta">Family dinner in Paris · 9 minutes · also the Mercedes that overheated in Tehran</div><audio controls preload="none" src="audio/rec-1.mp3"></audio></div><div class="voice"><b>His work in Tehran</b><div class="meta">August 2023 · 12 minutes</div><audio controls preload="none" src="audio/rec-4b.mp3"></audio></div><div class="voice"><b>His family</b><div class="meta">November 2021 · 11 minutes</div><audio controls preload="none" src="audio/rec-12.mp3"></audio></div><div class="voice"><b>Becoming an architect, and the house in Poonak</b><div class="meta">November 2021 · 8 minutes</div><audio controls preload="none" src="audio/rec-11.mp3"></audio></div><div class="voice" data-rest hidden><b>Family, eras and more</b><div class="meta">November 2021 · 11 minutes</div><audio controls preload="none" src="audio/rec-13.mp3"></audio></div><div class="voice" data-rest hidden><b>Water</b><div class="meta">November 2021 · 8 minutes</div><audio controls preload="none" src="audio/rec-14.mp3"></audio></div><div class="voice" data-rest hidden><b>Family dinner: Sheri</b><div class="meta">November 2021 · 51 minutes</div><audio controls preload="none" src="audio/rec-15.mp3"></audio></div><div class="voice" data-rest hidden><b>Before phones and GPS</b><div class="meta">November 2021 · 1 minute</div><audio controls preload="none" src="audio/rec-16.mp3"></audio></div><div class="voice" data-rest hidden><b>Jimmy Edens and his Corvette, at Harvard</b><div class="meta">November 2021 · 11 minutes</div><audio controls preload="none" src="audio/rec-17.mp3"></audio></div><div class="voice" data-rest hidden><b>Mamalili the night owl, and Maria the cook</b><div class="meta">December 2021 · 29 minutes</div><audio controls preload="none" src="audio/rec-18.mp3"></audio></div><div class="voice" data-rest hidden><b>At the organic market</b><div class="meta">December 2021 · 20 minutes</div><audio controls preload="none" src="audio/rec-19.mp3"></audio></div><div class="voice" data-rest hidden><b>On his friendship with Bucky</b><div class="meta">December 2021 · 6 minutes</div><audio controls preload="none" src="audio/rec-21.mp3"></audio></div><div class="voice" data-rest hidden><b>On Saudi</b><div class="meta">December 2021 · 19 minutes</div><audio controls preload="none" src="audio/rec-22.mp3"></audio></div><div class="voice" data-rest hidden><b>His first elevator, and hotels from Tehran to Beirut</b><div class="meta">December 2021 · 22 minutes · with Ali Reza at the hotel bar · also Dubai&#x27;s underwater restaurant, its rooftop tennis court and the heat stepping off the plane</div><audio controls preload="none" src="audio/rec-23.mp3"></audio></div><div class="voice" data-rest hidden><b>Building a highway in Saudi Arabia</b><div class="meta">December 2021 · 14 minutes · with Ali Reza at the hotel bar · waiting hours for &#x27;his excellency&#x27;, the Tehran stadium of 1972, and the whisky that arrived as rosé</div><audio controls preload="none" src="audio/rec-24.mp3"></audio></div><div class="voice" data-rest hidden><b>The minister who wouldn&#x27;t help</b><div class="meta">December 2021 · 8 minutes · with Ali Reza at the hotel bar · losing money on a road contract, then Christmas shopping</div><audio controls preload="none" src="audio/rec-25.mp3"></audio></div><div class="voice" data-rest hidden><b>On the Glass House</b><div class="meta">December 2021 · 4 minutes</div><audio controls preload="none" src="audio/rec-26.mp3"></audio></div><div class="voice" data-rest hidden><b>On the revolution</b><div class="meta">December 2021 · 13 minutes</div><audio controls preload="none" src="audio/rec-27.mp3"></audio></div><div class="voice" data-rest hidden><b>On Mamalili&#x27;s death</b><div class="meta">December 2021 · 33 minutes</div><audio controls preload="none" src="audio/rec-28.mp3"></audio></div><div class="voice" data-rest hidden><b>On the bank of USA</b><div class="meta">December 2021 · 3 minutes</div><audio controls preload="none" src="audio/rec-29.mp3"></audio></div><div class="voice" data-rest hidden><b>Jamón y queso</b><div class="meta">April 2022 · 11 seconds</div><audio controls preload="none" src="audio/rec-30.mp3"></audio></div></div><button class="btn showall" type="button" id="show-rec" aria-expanded="false">Show all 23 recordings</button><div hidden></div>
 <div class="voices" id="voices-list" style="margin-top:14px"></div>
-<div class="subhead later" id="written-h"><h3 class="sub">Written by family and friends</h3><button class="btn solid" data-open="dlg-story" data-needs="db">Write a story</button></div>
-<div class="notes" id="stories-list"></div>
-<div class="empty" id="stories-empty">No stories yet. The first one could be yours.</div>
+</div>
 </div></section>
 
 <section id="letters"><div class="wrap">
@@ -383,7 +391,7 @@ function zoomGuest(src,cap){lbImg.src=src;lbImg.alt=cap||"Photograph added by a 
 
 /* Each menu item is its own page, chosen by the address after the # sign. */
 var VIEWS=["album","films","stories","letters"];
-function route(){var h=(location.hash||"").slice(1);if(h==="voices")h="stories";var v=VIEWS.indexOf(h)>=0?h:"home";$("#top").hidden=v!=="home";
+function route(){var h=(location.hash||"").slice(1);if(h==="voices"){h="stories";setTimeout(function(){if(typeof storyTab==="function")storyTab("voice")},0)}var v=VIEWS.indexOf(h)>=0?h:"home";$("#top").hidden=v!=="home";
  VIEWS.forEach(function(id){$("#"+id).hidden=id!==v});
  $$("nav ul a").forEach(function(a){if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  $$("video").forEach(function(x){if(!x.paused)x.pause()});window.scrollTo(0,0)}
@@ -445,16 +453,22 @@ function renderMedia(docs){var ph=$("#guest-photos"),vo=$("#voices-list"),fg=$("
 function watch(name,render){var t=setTimeout(function(){$("#gate-note").textContent="Letters and stories cannot be reached right now. They will appear when the connection returns."},10000);
  db.collection(name).orderBy("createdAt","desc").limit(500).onSnapshot(function(s){if(!s.metadata.fromCache)clearTimeout(t);render(s.docs)},function(){clearTimeout(t)})}
 
+/* Stories page: written stories and his recordings sit in two tabs. */
+function storyTab(which){var w=which==="voice"?"voice":"written";["written","voice"].forEach(function(k){var on=k===w;var t=$("#tab-"+k),p=$("#pane-"+k);if(t){t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1}if(p)p.hidden=!on});
+ if(w==="written")[].forEach.call(document.querySelectorAll("#pane-voice audio"),function(a){if(!a.paused)a.pause()});try{sessionStorage.setItem("bz-story-tab",w)}catch(e){}}
+$("#tab-written").addEventListener("click",function(){storyTab("written")});$("#tab-voice").addEventListener("click",function(){storyTab("voice")});
+$(".tabs").addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var w=$("#tab-voice").getAttribute("aria-selected")==="true"?"written":"voice";storyTab(w);$("#tab-"+w).focus();e.preventDefault()}});
+try{if(sessionStorage.getItem("bz-story-tab")==="voice")storyTab("voice")}catch(e){}
 /* After posting: a thank-you that says where the new item now sits, with a button that takes you to it. */
 var WHERE={letter:["Thank you. Your letter is on the site.","You'll find it first on the Letters page.","letters","#letters-list","first"],
- story:["Thank you. Your story is on the site.","You'll find it on the Stories page, first under \u201cWritten by family and friends\u201d.","stories","#stories-list","first"],
+ story:["Thank you. Your story is on the site.","You'll find it first on the Stories page, in the \u201cWritten stories\u201d tab.","stories","#stories-list","first","written"],
  photo:["Thank you. Your photos are on the site.","You'll find them at the end of the Photos page, under \u201cFrom family and friends\u201d.","album","#guest-photos","last"],
  film:["Thank you. Your films are on the site.","You'll find them at the end of the Films page.","films","#films-grid","last"],
- voice:["Thank you. Your recordings are on the site.","You'll find them on the Stories page, below his recordings under \u201cIn his own voice\u201d.","stories","#voices-list","last"]};
+ voice:["Thank you. Your recordings are on the site.","You'll find them on the Stories page, in the \u201cHis recordings\u201d tab, below his recordings.","stories","#voices-list","last","voice"]};
 var postedT=null;
 function posted(kind){var w=WHERE[kind];if(!w)return;var box=$("#posted");$(".go",box).hidden=false;$("b",box).textContent=w[0];$("p",box).textContent=w[1];box.classList.add("on");clearTimeout(postedT);postedT=setTimeout(function(){box.classList.remove("on")},14000);
  $(".x",box).onclick=function(){box.classList.remove("on")};
- $(".go",box).onclick=function(){box.classList.remove("on");if(location.hash!=="#"+w[2])location.hash=w[2];
+ $(".go",box).onclick=function(){box.classList.remove("on");if(location.hash!=="#"+w[2])location.hash=w[2];if(w[5])storyTab(w[5]);
   var tries=0;(function find(){var list=$(w[3]);var items=list?[].slice.call(list.children).filter(function(n){return !n.hidden}):[];var t=w[4]==="first"?items[0]:items[items.length-1];
    if(!t&&tries++<20){setTimeout(find,250);return}t=t||list;if(!t)return;t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("just-posted");setTimeout(function(){t.classList.remove("just-posted")},3500)})()}}
 /* Posting */
